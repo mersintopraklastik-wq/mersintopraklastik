@@ -33,14 +33,44 @@
     reveal.forEach(el => ro.observe(el));
   }
 
-  document.querySelectorAll('.track-cta').forEach(el => {
-    el.addEventListener('click', () => {
-      const type = el.dataset.cta || 'cta';
+  // CTA tracking: sent to Google Analytics (GA4) as "cta_click" with the button type.
+  const trackCta = type => {
+    if (typeof window.gtag === 'function') {
+      window.gtag('event', 'cta_click', {cta_type: type, page_path: location.pathname});
+    } else {
       window.dataLayer = window.dataLayer || [];
-      window.dataLayer.push({event:'cta_click', cta_type:type});
-      if (typeof window.gtag === 'function') window.gtag('event','cta_click',{cta_type:type});
-    }, {passive:true});
+      window.dataLayer.push({event: 'cta_click', cta_type: type});
+    }
+  };
+  window.mtlTrack = trackCta;
+  document.querySelectorAll('.track-cta').forEach(el => {
+    el.addEventListener('click', () => trackCta(el.dataset.cta || 'cta'), {passive:true});
   });
+
+  // Cookie consent (KVKK): analytics cookies stay off until the visitor accepts.
+  const CONSENT_KEY = 'mtl-consent';
+  const readConsent = () => { try { return localStorage.getItem(CONSENT_KEY); } catch (e) { return null; } };
+  const saveConsent = value => { try { localStorage.setItem(CONSENT_KEY, value); } catch (e) {} };
+  const showConsentBanner = () => {
+    const bar = document.createElement('div');
+    bar.className = 'consent-bar';
+    bar.setAttribute('role', 'region');
+    bar.setAttribute('aria-label', 'Çerez tercihi');
+    bar.innerHTML = '<p>Sitemizi geliştirmek için ziyaret istatistiklerini (Google Analytics) onayınızla kullanıyoruz. <a href="/cerez-politikasi/">Çerez Politikası</a></p><div class="consent-actions"><button type="button" class="btn btn-sm btn-outline-navy" data-consent="denied">Reddet</button><button type="button" class="btn btn-sm btn-yellow" data-consent="granted">Kabul et</button></div>';
+    bar.querySelectorAll('[data-consent]').forEach(btn => btn.addEventListener('click', () => {
+      const value = btn.dataset.consent;
+      saveConsent(value);
+      if (value === 'granted' && typeof window.gtag === 'function') window.gtag('consent', 'update', {analytics_storage: 'granted'});
+      bar.remove();
+    }));
+    document.body.append(bar);
+  };
+  if (!readConsent()) showConsentBanner();
+  document.querySelectorAll('[data-consent-reset]').forEach(btn => btn.addEventListener('click', () => {
+    try { localStorage.removeItem(CONSENT_KEY); } catch (e) {}
+    if (typeof window.gtag === 'function') window.gtag('consent', 'update', {analytics_storage: 'denied'});
+    if (!document.querySelector('.consent-bar')) showConsentBanner();
+  }));
 
   // Product photos open in an accessible viewer with zoom and touch/mouse panning.
   const tireImages = [...document.querySelectorAll('.tire-art img')];
