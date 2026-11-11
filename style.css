@@ -158,3 +158,7 @@ main{display:block;margin:0;padding:0;}
 .home-faq .faq-item[open] summary:before{opacity:1}
 .home-faq .faq-item>p{max-width:760px;padding:0 54px 20px 20px}
 @media(max-width:700px){.reviews .review-layout{grid-template-columns:1fr;gap:25px}.reviews .review-intro{padding:0}.reviews .review-visual-real{grid-template-columns:1fr}.reviews .review-visual-real .review-quote{min-height:0;padding:21px}.home-faq .section-top{display:block}.home-faq .section-top>p{margin-top:12px}.home-faq .faq-list{width:100%}.home-faq .faq-item summary{padding:17px 47px 17px 17px}.home-faq .faq-item>p{padding:0 20px 18px 17px}}
+
+
+/* Mobilde hero yazisinin fotograf uzerinde okunmasi */
+@media(max-width:700px){.hero-shade{background:linear-gradient(180deg,rgba(3,15,30,.62) 0%,rgba(3,15,30,.72) 55%,rgba(3,15,30,.86) 100%)}}
